@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>付款截图打印 · 便携版 开始使用</title>
+<style>
+:root{
+  --bg:#f5f7fa; --card:#fff; --ink:#1f2430; --muted:#687185; --line:#e2e6ee;
+  --brand:#2f6fed; --brand-soft:#eef3ff; --warn:#b26a00; --warn-soft:#fff7e6;
+  --ok:#1f8a5b; --ok-soft:#eaf7f0;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font:15px/1.75 -apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif}
+.wrap{max-width:920px;margin:0 auto;padding:32px 20px 80px}
+header{background:linear-gradient(135deg,#2f6fed,#5b8def);color:#fff;border-radius:16px;padding:28px 30px;margin-bottom:22px}
+header h1{margin:0 0 6px;font-size:26px;font-weight:650;letter-spacing:.5px}
+header p{margin:0;opacity:.92;font-size:14px}
+.badges{margin-top:16px;display:flex;flex-wrap:wrap;gap:8px}
+.badge{background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.3);
+  border-radius:999px;padding:3px 12px;font-size:12px}
+nav{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:22px}
+nav a{background:var(--card);border:1px solid var(--line);border-radius:9px;padding:9px 15px;
+  color:var(--brand);text-decoration:none;font-size:14px}
+nav a:hover{background:var(--brand-soft)}
+section{background:var(--card);border:1px solid var(--line);border-radius:14px;
+  padding:22px 26px;margin-bottom:18px}
+h2{margin:0 0 14px;font-size:20px;font-weight:650;border-bottom:1px solid var(--line);padding-bottom:10px}
+h3{margin:20px 0 8px;font-size:16px;font-weight:650}
+p{margin:8px 0}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:6px 0 4px}
+.step{background:var(--brand-soft);border:1px solid #d6e2ff;border-radius:12px;padding:16px}
+.step b{display:block;color:var(--brand);font-size:13px;letter-spacing:.5px;margin-bottom:6px}
+.step span{font-size:14px;line-height:1.6}
+table{width:100%;border-collapse:collapse;margin:12px 0;font-size:14px}
+th,td{border:1px solid var(--line);padding:9px 12px;text-align:left;vertical-align:top}
+th{background:#f8fafd;font-weight:600}
+code{background:#f2f4f8;border-radius:5px;padding:2px 6px;font-size:13px;
+  font-family:Consolas,"Courier New",monospace}
+pre{background:#20252f;color:#e8ecf4;border-radius:10px;padding:14px 16px;overflow:auto;
+  font:13px/1.6 Consolas,"Courier New",monospace}
+.note,.warn,.ok{border-radius:10px;padding:12px 16px;margin:14px 0;font-size:14px}
+.note{background:var(--brand-soft);border:1px solid #d6e2ff}
+.warn{background:var(--warn-soft);border:1px solid #f2d9a6;color:#7a4b00}
+.ok{background:var(--ok-soft);border:1px solid #bfe6d0;color:#156b46}
+ul,ol{padding-left:22px;margin:8px 0}
+li{margin:5px 0}
+.q{border-left:3px solid var(--brand);padding:2px 0 2px 14px;margin:14px 0}
+.q b{color:var(--ink)}
+.q p{margin:2px 0;color:var(--muted);font-size:14px}
+footer{color:var(--muted);font-size:13px;text-align:center;margin-top:26px}
+@media(max-width:700px){.steps{grid-template-columns:1fr}.wrap{padding:18px 12px 50px}section{padding:18px}}
+@media print{body{background:#fff}nav{display:none}section{break-inside:avoid;border:1px solid #ddd}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1>付款截图打印 · 便携版</h1>
+  <p>解压即用 —— 手机上传截图，电脑自动拼成一张 A4 两张并打印</p>
+  <div class="badges">
+    <span class="badge">Windows 10 / 11 · 64 位</span>
+    <span class="badge">内置 Python + Pillow + pywin32</span>
+    <span class="badge">内置 SumatraPDF 静默打印</span>
+    <span class="badge">无需联网 / 免安装</span>
+  </div>
+</header>
+
+<nav>
+  <a href="#install">安装步骤</a>
+  <a href="#daily">日常使用</a>
+  <a href="#layout">版式规则</a>
+  <a href="#buttons">按钮速查</a>
+  <a href="#faq">常见问题</a>
+  <a href="安装说明.md">安装说明.md</a>
+  <a href="使用说明.md">使用说明.md</a>
+</nav>
+
+<section id="start">
+  <h2>三步开始</h2>
+  <div class="steps">
+    <div class="step"><b>第 1 步 · 解压</b><span>把 ZIP 解压到固定目录，例如 <code>D:\PaymentPrint\</code>，不要在压缩包里直接运行。</span></div>
+    <div class="step"><b>第 2 步 · 启动</b><span>双击根目录的 <code>START.bat</code>，保持黑色窗口开着，浏览器会自动打开控制台。</span></div>
+    <div class="step"><b>第 3 步 · 选打印机</b><span>在控制台「打印设置」里选新电脑的打印机并保存；确认无误后再打开「自动出纸」。</span></div>
+  </div>
+  <div class="warn"><b>注意：</b>那个黑色命令行窗口必须一直开着，关掉就等于停止服务，手机就传不上来了。</div>
+  <div class="ok"><b>默认是安全的：</b>便携包里「自动出纸」默认关闭，前几批只会生成 PDF 不会出纸，方便你先确认版式和方向。</div>
+</section>
+
+<section id="install">
+  <h2>安装步骤（新电脑）</h2>
+  <ol>
+    <li>确认是 <b>Windows 10 / 11 64 位</b>，打印机已装好驱动、能正常打 A4 纸。</li>
+    <li>把 <code>PaymentPrint_Portable.zip</code> 复制到新电脑并<b>右键 → 全部解压缩</b>到固定目录。</li>
+    <li>进入 <code>PaymentPrint_Portable\</code>，双击 <code>START.bat</code>。</li>
+    <li>首次运行若弹出防火墙提示，勾选「<b>专用网络</b>」并允许访问（手机上传需要）。</li>
+    <li>控制台右侧「打印设置」→ 打印机下拉选实际那台 → 【保存设置】。下拉为空时双击 <code>app\list-printers.bat</code> 查看已安装的打印机名。</li>
+    <li>先试跑：打开 <code>app\demo\EXAMPLE_2_side_by_side.pdf</code> 看版式，或手机上传 2 张后点【立即结算并打印】只出 PDF 不出纸。</li>
+    <li>确认打印机在线、队列为空、PDF 方向正确后，再打开「自动出纸」。</li>
+  </ol>
+  <div class="note"><b>包里已经带了：</b>精简 Python 3.15（含 Pillow 13 / pywin32 312）、SumatraPDF 3.6.1 便携版、拼版程序、上传页、控制台、版式示例。<b>不需要</b>装 Python、不需要 pip、不需要联网、不需要管理员权限、不写注册表。包里也不含任何真实付款截图或历史日志。</div>
+
+  <h3>打印方向（容易搞错）</h3>
+  <p>当前版式是 <b>A4 横放</b>（297 × 210 mm），两张竖截图分居长边左右两端。SumatraPDF 会把横向页面自动旋转 90° 打到竖放进纸的 A4 纸上，所以：</p>
+  <div class="warn"><b>纸从打印机出来后，把它横过来看</b>，就是左右各一张。务必先只打一张确认方向；如果打印机驱动本身预设成横向导致内容又多转 90°，改一下打印参数即可。</div>
+  <p>想改回 A4 竖放：编辑 <code>app\config.json</code>，把 <code>"page": "A4_LANDSCAPE"</code> 改成 <code>"A4"</code>，重启服务。</p>
+
+  <h3>地址与端口</h3>
+  <table>
+    <tr><th>用途</th><th>地址</th></tr>
+    <tr><td>电脑控制台</td><td><code>http://127.0.0.1:8765/</code></td></tr>
+    <tr><td>手机上传页</td><td><code>http://&lt;电脑局域网IP&gt;:8765/upload</code>（控制台顶部显示实际地址）</td></tr>
+  </table>
+  <p>8765 被占用就改 <code>app\config.json</code> 的 <code>bridge_port</code>；手机打不开请确认同一 Wi-Fi、防火墙放行、电脑网络不是「公用网络」。</p>
+</section>
+
+<section id="daily">
+  <h2>日常使用</h2>
+  <ol>
+    <li>双击 <code>START.bat</code>，保持黑窗口开着；控制台顶部三个状态灯（服务 / 拼版进程 / 打印机）都正常再开工。</li>
+    <li>手机连同一 Wi-Fi，打开控制台顶部的「手机上传」地址，<b>一次把这一批截图全部选好</b>上传。</li>
+    <li>回到电脑控制台，核对张数和缩略图，点【立即结算并打印】。</li>
+    <li>结算后原图归档到 <code>app\done\</code>，PDF 与每页预览在 <code>app\out\</code>，出纸留痕在 <code>app\out\history.jsonl</code>。</li>
+  </ol>
+  <div class="note">上传<b>不会自动结算</b>：这是手动模式，避免还没传完就出纸。也可以直接在控制台拖拽上传，或把图片放进 <code>app\inbox\</code>。</div>
+</section>
+
+<section id="layout">
+  <h2>版式规则</h2>
+  <table>
+    <tr><th>项目</th><th>规则</th></tr>
+    <tr><td>纸张</td><td>A4 横放 297 × 210 mm，每页 2 张</td></tr>
+    <tr><td>图片</td><td>等比缩放、居中，<b>不裁切 / 不拉伸 / 不旋转</b>；无边框、无序号</td></tr>
+    <tr><td>页数</td><td>N 张 → ceil(N / 2) 页，合成<b>一个多页 PDF，一次打印作业</b>打完</td></tr>
+    <tr><td>奇数尾页</td><td>最后一张单独一页，居中放大</td></tr>
+    <tr><td>举例</td><td>2 张 = 1 页；3 张 = 2 页；5 张 = 3 页；7 张 = 4 页</td></tr>
+  </table>
+</section>
+
+<section id="buttons">
+  <h2>控制台按钮速查</h2>
+  <table>
+    <tr><th>按钮</th><th>作用</th></tr>
+    <tr><td>【立即结算并打印】</td><td>把待处理图片合成 PDF；开着自动出纸就直接打印</td></tr>
+    <tr><td>【清空待处理】</td><td>移到 <code>app\discard\</code>，<b>不删除</b>，可找回</td></tr>
+    <tr><td>拖拽上传区</td><td>电脑本机直接拖图片进来</td></tr>
+    <tr><td>历史 PDF 表格</td><td>预览 / 打印 / 批量补打以前生成的 PDF</td></tr>
+    <tr><td>自动出纸开关</td><td>关闭只生成 PDF；开启后结算直接打印</td></tr>
+    <tr><td>打印机下拉</td><td>换电脑后必须选一次实际打印机</td></tr>
+    <tr><td>【重启拼版进程】</td><td>后台程序异常或改过配置后重启</td></tr>
+    <tr><td>【停止服务】</td><td>正常退出，关闭黑窗口</td></tr>
+  </table>
+  <div class="note">所有出纸类操作都有二次确认，避免误点浪费纸。</div>
+</section>
+
+<section id="faq">
+  <h2>常见问题</h2>
+  <div class="q"><b>点了结算，只生成 PDF 没出纸？</b><p>「自动出纸」开关默认关闭，打开后下一批才打印；已生成的 PDF 可在历史表格里点【补打】。</p></div>
+  <div class="q"><b>自动出纸开着，还是不打印？</b><p>依次查：打印机是否选了真实存在的那台 → 状态灯是否绿 → 是否在线/卡纸/缺纸/队列堆积 → <code>out\service.log</code> 有没有「静默打印失败」。打印失败时 PDF 仍保留，不会丢图。</p></div>
+  <div class="q"><b>手机打不开上传页？</b><p>确认同一 Wi-Fi、防火墙放行 8765、控制台显示的局域网 IP 没变；先在本机用 <code>http://127.0.0.1:8765/upload</code> 自测。</p></div>
+  <div class="q"><b>图片顺序乱了？</b><p>默认按文件名排序，可在「版式与高级设置」改成按上传时间。上传文件名带毫秒时间戳，不会互相覆盖。</p></div>
+  <div class="q"><b>一次传 7 张会打 7 次吗？</b><p>不会，会合成 1 个 4 页 PDF，一次打印作业出 4 张纸。</p></div>
+  <div class="q"><b>结算后原图没了？</b><p>没有删，移到 <code>app\done\</code> 按批次归档；【清空待处理】移到 <code>app\discard\</code>，同样保留。</p></div>
+  <div class="q"><b>换个电脑 / 不想要了？</b><p>整个文件夹是自包含的，没有服务、没有开机启动项、不改注册表；直接删除即可。再迁移时把整个文件夹（含 <code>app\out</code>、<code>app\done</code>）复制过去就能继续用。</p></div>
+  <div class="warn"><b>安全提醒：</b>只在局域网内使用，<b>不要</b>做公网端口映射。多人环境建议在「访问口令」里设口令；付款截图属敏感信息，归档目录请自行定期清理。</div>
+</section>
+
+<footer>付款截图打印 · 便携版　|　详细版：<a href="安装说明.md">安装说明.md</a> · <a href="使用说明.md">使用说明.md</a></footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,31 @@
+# ===== 运行数据：含真实付款截图，绝不入库 =====
+inbox/
+out/
+done/
+discard/
+processing/
+
+# ===== 本机配置：打印机名、端口、可能的访问口令 =====
+config.json
+.token
+
+# ===== Python 缓存 =====
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# ===== 构建产物 / 第三方二进制：用 Release 发布，不进源码库 =====
+runtime/
+_portable_build/
+*.zip
+demo/*.png
+demo/*.pdf
+tools/SumatraPDF-*.exe
+tools/SumatraPDF-*.zip
+tools/SumatraPDF-settings.txt
+
+# ===== 系统与编辑器 =====
+Thumbs.db
+desktop.ini
+.DS_Store
+*.swp

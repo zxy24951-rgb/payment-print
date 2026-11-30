@@ -1,0 +1,610 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>付款截图 · 打印控制台</title>
+<style>
+:root{
+  --bg:#f4f6fa; --card:#fff; --line:#e4e8f0; --text:#1d2433; --muted:#6c7688;
+  --primary:#2f6fed; --primary-soft:#eaf1ff; --green:#1a8a52; --green-soft:#e8f7ef;
+  --red:#c8362f; --red-soft:#fdeceb; --amber:#b27614; --amber-soft:#fff4e0;
+  --shadow:0 1px 2px rgba(20,30,60,.04),0 8px 24px rgba(20,30,60,.05);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:14px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif}
+button,input,select{font-family:inherit}
+button{cursor:pointer}
+button:disabled{opacity:.5;cursor:not-allowed}
+a{color:var(--primary);text-decoration:none}
+.wrap{max-width:1360px;margin:0 auto;padding:20px 22px 40px}
+
+/* 顶栏 */
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;flex-wrap:wrap;margin-bottom:18px}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:42px;height:42px;border-radius:12px;background:var(--primary);color:#fff;
+  display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:600;letter-spacing:-1px}
+h1{font-size:19px;margin:0;font-weight:600;letter-spacing:.2px}
+.sub{font-size:12px;color:var(--muted);margin-top:2px}
+.topright{display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+.pills{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.pill{display:inline-flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--line);
+  border-radius:999px;padding:5px 11px;font-size:12px;color:var(--muted)}
+.dot{width:8px;height:8px;border-radius:50%;background:#b8bfcc;flex:none}
+.dot.ok{background:var(--green)}.dot.bad{background:var(--red)}.dot.warn{background:var(--amber)}
+.addr{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted)}
+.addr code{background:#fff;border:1px solid var(--line);border-radius:6px;padding:3px 8px;color:var(--text)}
+.mini{padding:3px 9px;font-size:12px;border:1px solid var(--line);background:#fff;border-radius:6px;color:var(--primary)}
+#tok{width:220px;padding:6px 10px;font-size:12px;border:1px solid var(--line);border-radius:7px;background:#fff}
+
+/* KPI */
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;box-shadow:var(--shadow)}
+.kpi .label{font-size:12px;color:var(--muted)}
+.kpi .val{font-size:26px;font-weight:600;margin-top:4px;line-height:1.2;letter-spacing:-.5px}
+.kpi .hint{font-size:12px;color:var(--muted);margin-top:3px}
+.kpi .val.small{font-size:15px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:16px;align-items:start}
+.main,.aside{display:flex;flex-direction:column;gap:16px;min-width:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:18px}
+.card h2{font-size:15px;margin:0 0 4px;font-weight:600;display:flex;align-items:center;gap:8px}
+.card .desc{font-size:12px;color:var(--muted);margin:0 0 14px;line-height:1.6}
+.sechead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.sechead h2{margin:0}
+.rowbtn{display:flex;gap:8px;flex-wrap:wrap}
+
+/* 按钮 */
+.btn{border:1px solid var(--line);background:#fff;color:var(--text);border-radius:8px;
+  padding:8px 14px;font-size:13px;transition:.15s}
+.btn:hover{border-color:#bfc9da;background:#fafbfe}
+.btn.primary{background:var(--primary);border-color:var(--primary);color:#fff}
+.btn.primary:hover{background:#2560d8}
+.btn.soft{background:var(--primary-soft);border-color:#d3e2ff;color:var(--primary)}
+.btn.danger{color:var(--red);border-color:#f1cdca}
+.btn.danger:hover{background:var(--red-soft)}
+.btn.sm{padding:5px 10px;font-size:12px;border-radius:6px}
+
+/* 批次 */
+.batch{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.countdown{min-width:130px;text-align:center;background:#f8faff;border:1px solid var(--line);
+  border-radius:12px;padding:12px 14px}
+.countdown .num{font-size:34px;font-weight:600;color:var(--primary);line-height:1.1;font-variant-numeric:tabular-nums}
+.countdown .cap{font-size:12px;color:var(--muted);margin-top:3px}
+.batchinfo{flex:1;min-width:220px}
+.batchinfo .big{font-size:16px;font-weight:600}
+.batchinfo .tip{font-size:12px;color:var(--muted);margin-top:6px;line-height:1.7}
+#thumbs{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+#thumbs img{width:66px;height:94px;object-fit:cover;border:1px solid var(--line);border-radius:7px;background:#fafbfc}
+#thumbs .ph{width:66px;height:94px;border:1px dashed var(--line);border-radius:7px;
+  display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:11px}
+.blur #thumbs img{filter:blur(7px)}
+
+/* 上传 */
+.drop{border:1.5px dashed #c7d2e6;border-radius:11px;padding:18px;text-align:center;color:var(--muted);
+  font-size:13px;background:#fbfcff;transition:.15s}
+.drop.over{border-color:var(--primary);background:var(--primary-soft);color:var(--primary)}
+.drop input{display:none}
+.drop b{color:var(--primary)}
+#upPrev{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+#upPrev img{width:52px;height:74px;object-fit:cover;border-radius:6px;border:1px solid var(--line)}
+
+/* 表格 */
+.tblwrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-size:12px;color:var(--muted);font-weight:500}
+td.name{max-width:230px;overflow:hidden;text-overflow:ellipsis}
+.tag{display:inline-block;font-size:11px;padding:2px 8px;border-radius:999px}
+.tag.ok{background:var(--green-soft);color:var(--green)}
+.tag.no{background:var(--amber-soft);color:var(--amber)}
+.empty{color:var(--muted);font-size:13px;padding:14px 0}
+
+/* 表单 */
+.field{margin-bottom:12px}
+.field label{display:block;font-size:12px;color:var(--muted);margin-bottom:5px}
+.field input,.field select{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;
+  background:#fff;font-size:13px;color:var(--text)}
+.field input:disabled{background:#f5f7fb;color:var(--muted)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.switch{display:flex;justify-content:space-between;align-items:center;background:#f8faff;
+  border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:14px}
+.switch .t{font-size:13px;font-weight:500}
+.switch .d{font-size:11px;color:var(--muted)}
+.sw{width:44px;height:24px;border-radius:99px;background:#cdd5e3;position:relative;flex:none;cursor:pointer;transition:.2s}
+.sw i{position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:.2s;
+  box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.sw.on{background:var(--primary)}.sw.on i{left:23px}
+details{margin-top:6px}
+details summary{font-size:12px;color:var(--primary);cursor:pointer;padding:6px 0}
+.note{font-size:11px;color:var(--muted);line-height:1.7;margin-top:10px}
+.saved{color:var(--green);font-size:12px;margin-left:8px}
+
+/* 日志 */
+#log{background:#111827;color:#d7e0f0;border-radius:10px;padding:12px;font:11.5px/1.6 Consolas,
+  "Cascadia Mono","Microsoft YaHei",monospace;height:230px;overflow:auto;white-space:pre-wrap;
+  word-break:break-all;margin:0}
+.loghead{display:flex;justify-content:space-between;align-items:center}
+
+/* 提示 */
+#toast{position:fixed;right:22px;bottom:22px;display:flex;flex-direction:column;gap:8px;z-index:50}
+.toast{background:#20293a;color:#fff;padding:10px 15px;border-radius:9px;font-size:13px;
+  box-shadow:0 8px 24px rgba(0,0,0,.18);max-width:380px;animation:in .2s}
+.toast.ok{background:#166b42}.toast.bad{background:#a82b25}
+@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+#offline{display:none;background:var(--red-soft);color:var(--red);border:1px solid #f3cdca;
+  border-radius:10px;padding:10px 14px;font-size:13px;margin-bottom:14px}
+.foot{font-size:12px;color:var(--muted);margin-top:18px;text-align:center;line-height:1.8}
+
+@media(max-width:1000px){
+  .grid{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,1fr)}
+  .aside{order:2}.topright{align-items:flex-start}
+}
+@media(max-width:560px){
+  .wrap{padding:14px}.kpis{grid-template-columns:1fr 1fr}.card{padding:14px}
+  #tok{width:100%}.addr{flex-wrap:wrap}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div class="top">
+  <div class="brand">
+    <div class="logo">P</div>
+    <div><h1>付款截图 · 打印控制台</h1>
+      <div class="sub">手动结算 · A4 横放（长边水平）· 左右两端各一张 · 每页 2 张 · 多页一次打印</div></div>
+  </div>
+  <div class="topright">
+    <div class="pills">
+      <span class="pill"><i class="dot" id="dSvc"></i><span id="tSvc">连接中</span></span>
+      <span class="pill"><i class="dot" id="dWatch"></i><span id="tWatch">拼版进程</span></span>
+      <span class="pill"><i class="dot" id="dPrint"></i><span id="tPrint">打印机</span></span>
+    </div>
+    <div class="addr"><span>手机上传</span><code id="addr">—</code>
+      <button class="mini" id="copyAddr">复制</button>
+      <a class="mini" id="openUpload" href="/upload" target="_blank" style="border:1px solid var(--line);padding:3px 9px;border-radius:6px">打开</a></div>
+    <input type="password" id="tok" placeholder="访问口令（若已设置）">
+  </div>
+</div>
+
+<div id="offline">未连接到服务。请在电脑上双击 <b>start.bat</b>，保持黑色窗口开着，然后刷新本页。</div>
+
+<div class="kpis">
+  <div class="kpi"><div class="label">当前待处理</div><div class="val" id="kInbox">—</div>
+    <div class="hint" id="kInboxHint">张截图</div></div>
+  <div class="kpi"><div class="label">预计输出</div><div class="val" id="kPages">—</div>
+    <div class="hint" id="kPagesHint">页 A4</div></div>
+  <div class="kpi"><div class="label">自动出纸</div><div class="val" id="kAuto">—</div>
+    <div class="hint" id="kAutoHint">可在右侧随时切换</div></div>
+  <div class="kpi"><div class="label">最近一份 PDF</div><div class="val small" id="kLatest">—</div>
+    <div class="hint" id="kLatestHint">—</div></div>
+</div>
+
+<div class="grid">
+  <div class="main">
+
+    <section class="card">
+      <div class="sechead">
+        <h2>当前批次</h2>
+        <div class="rowbtn">
+          <button class="btn sm" id="btnRefresh">刷新</button>
+          <button class="btn sm" id="btnHide">隐藏缩略图</button>
+        </div>
+      </div>
+      <div class="batch">
+        <div class="countdown"><div class="num" id="cd">手动</div>
+          <div class="cap" id="cdCap">上传完点结算按钮</div></div>
+        <div class="batchinfo">
+          <div class="big" id="batchTitle">等待上传</div>
+          <div class="tip" id="batchTip">上传完成后点【立即结算并打印】，不会自动倒计时。</div>
+        </div>
+      </div>
+      <div id="thumbs"></div>
+      <div class="rowbtn" style="margin-top:14px">
+        <button class="btn primary" id="btnFlush">立即结算并打印</button>
+        <button class="btn" id="btnDiscard">清空待处理</button>
+      </div>
+      <div class="note" id="flushNote">批次改为手动结算：传完这一批、确认张数无误再点按钮，一次合成一个多页 PDF。出纸不可撤销：自动出纸开启时，结算会直接打印。</div>
+    </section>
+
+    <section class="card">
+      <h2>上传截图</h2>
+      <p class="desc">可直接把图片拖进下方区域，或点选文件；一次可选多张。手机请打开顶部地址上传。</p>
+      <div class="drop" id="drop">把截图拖到这里，或 <b>点击选择文件</b>
+        <input type="file" id="files" accept="image/*" multiple></div>
+      <div id="upPrev"></div>
+      <div class="rowbtn" style="margin-top:12px">
+        <button class="btn primary" id="btnUpload">上传选中的图片</button>
+        <span class="saved" id="upMsg"></span>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="sechead">
+        <h2>历史 PDF</h2>
+        <div class="rowbtn">
+          <button class="btn sm soft" id="btnPrintLatest">打印最近一份</button>
+          <button class="btn sm" id="btnReprint">补打全部未打印</button>
+          <button class="btn sm" id="btnOpenOut">打开输出目录</button>
+        </div>
+      </div>
+      <div class="tblwrap">
+        <table><thead><tr><th>文件</th><th>生成时间</th><th>页数</th><th>状态</th><th>操作</th></tr></thead>
+          <tbody id="histBody"><tr><td colspan="5" class="empty">加载中…</td></tr></tbody></table>
+      </div>
+      <div class="note">预览会在新标签页打开 PDF；打印会调用静默打印并写入留痕记录。</div>
+    </section>
+
+  </div>
+
+  <aside class="aside">
+
+    <section class="card">
+      <h2>打印设置</h2>
+      <p class="desc">保存后监听下一轮自动生效，无需重启服务。批次改为手动结算，不再自动计时。</p>
+      <div class="switch">
+        <div><div class="t">自动出纸</div><div class="d">关闭时只生成 PDF，不出纸</div></div>
+        <div class="sw" id="swAuto"><i></i></div>
+      </div>
+      <div class="field"><label>打印机</label><select id="fPrinter"></select></div>
+      <div class="two">
+        <div class="field"><label>份数</label><input type="number" id="fCopies" min="1" max="9"></div>
+        <div class="field"><label>每页张数（固定 2 张 · 左右并排）</label><input type="number" id="fBatch" min="2" max="2" value="2" readonly></div>
+      </div>
+      <div class="two">
+        <div class="field"><label>单批最少张数</label><input type="number" id="fMin" min="1" max="2"></div>
+        <div class="field"><label>结算方式</label><input id="fSettleMode" value="手动点按钮" disabled></div>
+      </div>
+      <details>
+        <summary>版式与高级设置</summary>
+        <div class="two" style="margin-top:10px">
+          <div class="field"><label>页边距 (mm)</label><input type="number" id="fMargin" min="0" max="30" step="0.5"></div>
+          <div class="field"><label>格间距 (mm)</label><input type="number" id="fGap" min="0" max="30" step="0.5"></div>
+        </div>
+        <div class="field"><label>排序方式</label><select id="fSort">
+          <option value="name">按文件名（01、02…）</option><option value="mtime">按上传时间</option></select></div>
+        <div class="field"><label>访问口令（留空表示不设）</label><input type="password" id="fToken" placeholder="留空 = 不设口令"></div>
+        <div class="note">版式固定：A4 纸横放（297mm 长边水平），长边左右两端各放一张竖截图，图片按原比例等比居中、撑满纸高，不裁切、不拉伸、不旋转；奇数批次的最后一页只放一张并居中放大。出纸后把纸横过来看即为左右两张；首次使用建议先试打一张确认打印机方向。</div>
+        <div class="note">口令会同时用于手机上传与控制台写操作。修改后请记住新口令。</div>
+      </details>
+      <div class="rowbtn" style="margin-top:12px"><button class="btn primary" id="btnSave">保存设置</button>
+        <span class="saved" id="saveMsg"></span></div>
+    </section>
+
+    <section class="card">
+      <h2>运维</h2>
+      <p class="desc">进程异常时无需关窗口，直接重启拼版监听。</p>
+      <div class="rowbtn">
+        <button class="btn" id="btnRestart">重启拼版进程</button>
+        <button class="btn" id="btnOpenInbox">打开待处理</button>
+        <button class="btn" id="btnOpenDone">打开归档</button>
+        <button class="btn danger" id="btnShutdown">停止服务</button>
+      </div>
+      <div class="note" id="watchNote">拼版进程状态读取中…</div>
+    </section>
+
+    <section class="card">
+      <div class="loghead"><h2>实时日志</h2><button class="btn sm" id="btnLogFollow">暂停跟随</button></div>
+      <p class="desc">每 2 秒刷新，显示拼版与打印结果。</p>
+      <pre id="log">连接中…</pre>
+    </section>
+
+  </aside>
+</div>
+
+<div class="foot">本机控制台 · 付款截图属于财务凭证，请勿把端口映射到公网 · 打印记录见 out/history.jsonl</div>
+</div>
+<div id="toast"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+let S = null, formDirty = false, printersLoaded = false, hideThumbs = false,
+    logFollow = true, lastThumbKey = '', lastTableKey = '';
+
+function toast(msg, kind){
+  const el = document.createElement('div');
+  el.className = 'toast' + (kind ? ' ' + kind : '');
+  el.textContent = msg;
+  $('toast').appendChild(el);
+  setTimeout(() => el.remove(), 4200);
+}
+function token(){ return ($('tok').value || '').trim() || localStorage.getItem('wb_token') || ''; }
+$('tok').value = localStorage.getItem('wb_token') || '';
+$('tok').addEventListener('change', () => localStorage.setItem('wb_token', $('tok').value.trim()));
+
+async function GET(p){
+  const r = await fetch(p, {headers:{'X-Token':token()}});
+  if(r.status === 401 || r.status === 403) throw new Error('AUTH');
+  if(!r.ok) throw new Error('HTTP ' + r.status);
+  return r.json();
+}
+async function POST(p, obj){
+  const r = await fetch(p, {method:'POST',
+    headers:{'Content-Type':'application/json','X-Token':token()},
+    body:JSON.stringify(obj || {})});
+  if(!r.ok) throw new Error('HTTP ' + r.status);
+  return r.json();
+}
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g,
+  c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+function setPill(dot, txt, text, kind){
+  $(dot).className = 'dot ' + (kind || '');
+  $(txt).textContent = text;
+}
+
+function render(j){
+  S = j;
+  $('offline').style.display = 'none';
+  $('addr').textContent = j.urls.upload;
+  $('openUpload').href = '/upload';
+
+  setPill('dSvc','tSvc','服务运行中 · ' + j.time,'ok');
+  setPill('dWatch','tWatch', j.watcher_alive ? '拼版进程正常' : '拼版进程异常',
+          j.watcher_alive ? 'ok' : 'bad');
+  const pm = {ok:'打印机就绪',missing:'打印机未找到',offline:'打印机报告离线',unknown:'打印机状态未知'};
+  setPill('dPrint','tPrint', pm[j.printer_status] || '打印机状态未知',
+          j.printer_status === 'ok' ? 'ok' : (j.printer_status === 'missing' ? 'bad' : 'warn'));
+  $('watchNote').textContent = j.watcher_alive
+    ? '拼版进程运行中。日志若报缺依赖，重启后会自动安装 Pillow。'
+    : '异常：' + (j.watcher_error || '进程未运行') + '；点【重启拼版进程】恢复。';
+
+  $('kInbox').textContent = j.inbox;
+  $('kInboxHint').textContent = j.inbox === 1 ? '张 · 凑满 2 张一页更省纸' : '张截图 · 每页 2 张（左右各一）';
+  $('kPages').textContent = j.pages_estimate;
+  $('kPagesHint').textContent = '页 A4 · 每 2 张一页，左右并排';
+  $('kAuto').textContent = j.auto_print ? '已开启' : '已关闭';
+  $('kAuto').style.color = j.auto_print ? 'var(--green)' : 'var(--amber)';
+  $('kAutoHint').textContent = j.auto_print ? '结算后自动出纸' : '只生成 PDF，不出纸';
+  $('kLatest').textContent = j.latest_pdf || '暂无';
+  $('kLatestHint').textContent = j.latest_pdf
+    ? (j.pdfs[0].printed ? '已打印' : '尚未打印') + ' · ' + j.pdfs[0].pages + ' 页'
+    : '上传截图后自动生成';
+
+  const n = j.inbox;
+  const autoSettle = !!j.auto_settle;
+  $('cd').textContent = autoSettle ? (n ? j.idle_remaining : '—') : '手动';
+  $('cdCap').textContent = autoSettle ? '秒后自动结算' : '上传完点结算按钮';
+  let title, tip;
+  if(n === 0){ title = '等待上传'; tip = '上传完成后点【立即结算并打印】，不会自动倒计时。'; }
+  else if(n === 1){ title = '已收到 1 张，预计 1 页';
+    tip = '可继续上传；确认就打这一张，点【立即结算并打印】（单张排成一整页）。'; }
+  else if(n < j.min_batch){ title = '已收到 ' + n + ' 张，预计 ' + j.pages_estimate + ' 页';
+    tip = '少于最小批次 ' + j.min_batch + ' 张，可继续上传，或直接点【立即结算并打印】。'; }
+  else { title = '已收到 ' + n + ' 张，预计 ' + j.pages_estimate + ' 页';
+    tip = '确认这一批都上传完，再点【立即结算并打印】；' +
+          (j.auto_print ? '结算后自动出纸。' : '只生成 PDF，不出纸。'); }
+  $('batchTitle').textContent = title;
+  $('batchTip').textContent = tip;
+  $('btnFlush').textContent = j.auto_print ? '立即结算并打印' : '立即结算（只出 PDF）';
+
+  const tk = j.thumbs.map(t => t.name).join('|');
+  if(tk !== lastThumbKey){
+    lastThumbKey = tk;
+    $('thumbs').innerHTML = j.thumbs.length
+      ? j.thumbs.map(t => '<img src="/api/thumb?name=' + encodeURIComponent(t.name) +
+          '&token=' + encodeURIComponent(token()) +
+          '" title="' + esc(t.name) + '" alt="">').join('')
+      : '<div class="ph">暂无待处理图片</div>';
+  }
+  $('thumbs').classList.toggle('blur', hideThumbs);
+  $('btnHide').textContent = hideThumbs ? '显示缩略图' : '隐藏缩略图';
+
+  const tableKey = j.pdfs.map(p => p.name + ':' + p.printed).join('|');
+  if(tableKey !== lastTableKey){
+    lastTableKey = tableKey;
+    $('histBody').innerHTML = j.pdfs.length ? j.pdfs.map(p =>
+      '<tr><td class="name" title="' + esc(p.name) + '">' + esc(p.name) + '</td>' +
+      '<td>' + esc(p.mtime) + '</td><td>' + p.pages + ' 页</td>' +
+      '<td><span class="tag ' + (p.printed ? 'ok' : 'no') + '">' + (p.printed ? '已打印' : '未打印') + '</span></td>' +
+      '<td><button class="btn sm" data-act="preview" data-name="' + esc(p.name) + '">预览</button> ' +
+      '<button class="btn sm soft" data-act="print" data-name="' + esc(p.name) + '">打印</button></td></tr>').join('')
+      : '<tr><td colspan="5" class="empty">还没有生成过 PDF</td></tr>';
+  }
+  $('btnReprint').textContent = '补打全部未打印 (' + j.unprinted.length + ')';
+  $('btnReprint').disabled = j.unprinted.length === 0;
+  $('btnPrintLatest').disabled = !j.latest_pdf;
+
+  if(!formDirty){
+    $('swAuto').classList.toggle('on', !!j.auto_print);
+    $('fCopies').value = j.copies;
+    $('fBatch').value = j.batch_size;
+    $('fMin').value = j.min_batch;
+    $('fSettleMode').value = j.auto_settle ? '空闲自动结算' : '手动点按钮';
+    $('fMargin').value = j.margin_mm;
+    $('fGap').value = j.gap_mm;
+    $('fSort').value = j.sort_by;
+    $('fToken').placeholder = j.has_token ? '已设置口令；留空表示保持不变' : '留空 = 不设口令';
+    if(!j.has_token) $('fToken').value = '';
+    $('saveMsg').textContent = '';
+  }
+  if(!printersLoaded) loadPrinters(j.printer);
+  if(logFollow){
+    const pre = $('log');
+    pre.textContent = (j.log || []).join('\n');
+    pre.scrollTop = pre.scrollHeight;
+  }
+}
+
+async function loadPrinters(current){
+  printersLoaded = true;
+  try{
+    const j = await GET('/api/printers');
+    const names = (j.names && j.names.length) ? j.names : (current ? [current] : []);
+    $('fPrinter').innerHTML = names.map(x => '<option value="' + esc(x) + '">' + esc(x) + '</option>').join('')
+      || '<option value="">（未检测到打印机）</option>';
+    if(current && names.indexOf(current) < 0){
+      const o = document.createElement('option'); o.value = current; o.textContent = current;
+      $('fPrinter').appendChild(o);
+    }
+    $('fPrinter').value = current || (names[0] || '');
+  }catch(e){ printersLoaded = false; }
+}
+
+async function refresh(){
+  try{ render(await GET('/api/state')); }
+  catch(e){
+    $('offline').style.display = 'block';
+    $('offline').innerHTML = e.message === 'AUTH'
+      ? '服务已设置访问口令：请在右上角输入口令、按回车，然后点【刷新】。'
+      : '未连接到服务。请在电脑上双击 <b>start.bat</b>，保持黑色窗口开着，然后刷新本页。';
+    setPill('dSvc','tSvc', e.message === 'AUTH' ? '需要访问口令' : '服务未连接', 'bad');
+  }
+}
+
+// ---------- 操作 ----------
+$('btnRefresh').onclick = refresh;
+$('copyAddr').onclick = async () => {
+  const t = $('addr').textContent;
+  try{ await navigator.clipboard.writeText(t); toast('已复制上传地址', 'ok'); }
+  catch(e){ toast('复制失败，请手动选中：' + t); }
+};
+$('btnHide').onclick = () => { hideThumbs = !hideThumbs; $('thumbs').classList.toggle('blur', hideThumbs);
+  $('btnHide').textContent = hideThumbs ? '显示缩略图' : '隐藏缩略图'; };
+$('btnLogFollow').onclick = () => { logFollow = !logFollow;
+  $('btnLogFollow').textContent = logFollow ? '暂停跟随' : '继续跟随'; };
+
+async function act(p, obj, okMsg){
+  try{
+    const j = await POST(p, obj);
+    if(j.error){ toast(j.error, 'bad'); return null; }
+    toast(okMsg || j.msg || '操作成功', 'ok');
+    return j;
+  }catch(e){ toast('请求失败：' + e.message, 'bad'); return null; }
+}
+
+$('btnFlush').onclick = async () => {
+  const n = S ? S.inbox : 0;
+  if(!n){ toast('当前没有待处理的图片'); return; }
+  if(S && S.auto_print && !confirm('立即结算这 ' + n + ' 张？\n开启着自动出纸，将直接打印约 ' + S.pages_estimate + ' 页 A4。')) return;
+  await act('/flush', {}, '已通知结算，稍候查看日志');
+  setTimeout(refresh, 1200);
+};
+$('btnDiscard').onclick = async () => {
+  const n = S ? S.inbox : 0;
+  if(!n){ toast('待处理区已经是空的'); return; }
+  if(!confirm('把 ' + n + ' 张待处理图片移出队列？\n文件不会删除，会移到 discard/ 目录备查。')) return;
+  const j = await act('/api/discard', {}, '已清空待处理（文件保留在 discard/）');
+  if(j) refresh();
+};
+
+// 上传
+const filesEl = $('files');
+$('drop').onclick = () => filesEl.click();
+$('drop').addEventListener('dragover', e => { e.preventDefault(); $('drop').classList.add('over'); });
+$('drop').addEventListener('dragleave', () => $('drop').classList.remove('over'));
+$('drop').addEventListener('drop', e => {
+  e.preventDefault(); $('drop').classList.remove('over');
+  filesEl.files = e.dataTransfer.files;
+  showUpPrev();
+});
+filesEl.onchange = showUpPrev;
+function showUpPrev(){
+  $('upPrev').innerHTML = Array.from(filesEl.files).slice(0, 12).map(f =>
+    '<img src="' + URL.createObjectURL(f) + '" alt="">').join('');
+}
+$('btnUpload').onclick = async () => {
+  if(!filesEl.files.length){ toast('请先选择或拖入图片'); return; }
+  const d = new FormData();
+  Array.from(filesEl.files).forEach(x => d.append('images', x, x.name));
+  d.append('token', token());
+  $('btnUpload').disabled = true;
+  try{
+    const r = await fetch('/upload', {method:'POST', body:d});
+    const j = await r.json();
+    if(j.ok){
+      $('upMsg').textContent = '已入库 ' + j.saved + ' 张';
+      toast('已入库 ' + j.saved + ' 张，当前待处理 ' + j.inbox + ' 张', 'ok');
+      filesEl.value = ''; $('upPrev').innerHTML = '';
+      refresh();
+    }else toast(j.error || '上传失败', 'bad');
+  }catch(e){ toast('上传失败：' + e.message, 'bad'); }
+  $('btnUpload').disabled = false;
+};
+
+// 表格按钮
+document.addEventListener('click', async e => {
+  const b = e.target.closest('[data-act]');
+  if(!b) return;
+  const name = b.getAttribute('data-name');
+  if(b.dataset.act === 'preview'){
+    window.open('/pdf/' + encodeURIComponent(name) + '?token=' + encodeURIComponent(token()), '_blank');
+  }else if(b.dataset.act === 'print'){
+    if(!confirm('打印这一份 PDF？\n' + name + '\n出纸不可撤销，请确认打印机已连接且纸盒有纸。')) return;
+    const j = await act('/api/print', {name}, '已提交打印：' + name);
+    if(j && j.ok === false) toast(j.msg || '打印失败', 'bad');
+    setTimeout(refresh, 900);
+  }
+});
+$('btnPrintLatest').onclick = async () => {
+  if(!S || !S.latest_pdf) return;
+  if(!confirm('打印最近一份 PDF？\n' + S.latest_pdf)) return;
+  const j = await act('/api/print', {name:S.latest_pdf}, '已提交打印');
+  if(j && j.ok === false) toast(j.msg || '打印失败', 'bad');
+  setTimeout(refresh, 900);
+};
+$('btnReprint').onclick = async () => {
+  const names = S ? S.unprinted.slice() : [];
+  if(!names.length){ toast('没有未打印的 PDF'); return; }
+  if(!confirm('批量补打 ' + names.length + ' 份 PDF？\n会连续出 ' + names.length +
+      ' 份打印作业，请确认打印机在线、纸盒有纸。')) return;
+  const j = await act('/api/reprint', {names}, '批量补打已提交');
+  if(j && j.results){
+    const bad = j.results.filter(r => !r.ok);
+    if(bad.length) toast(bad.length + ' 份失败：' + (bad[0].msg || ''), 'bad');
+    else toast('全部 ' + j.results.length + ' 份已提交打印', 'ok');
+  }
+  setTimeout(refresh, 1200);
+};
+
+// 设置
+['swAuto'].forEach(id => $(id).onclick = () => { $(id).classList.toggle('on'); formDirty = true; });
+['fPrinter','fCopies','fBatch','fMin','fMargin','fGap','fSort','fToken']
+  .forEach(id => $(id).addEventListener('input', () => { formDirty = true; $('saveMsg').textContent = '有未保存修改'; }));
+$('btnSave').onclick = async () => {
+  const patch = {
+    auto_print: $('swAuto').classList.contains('on'),
+    printer: $('fPrinter').value,
+    copies: Number($('fCopies').value),
+    batch_size: Number($('fBatch').value),
+    min_batch_size: Number($('fMin').value),
+    margin_mm: Number($('fMargin').value),
+    gap_mm: Number($('fGap').value),
+    sort_by: $('fSort').value
+  };
+  const newToken = $('fToken').value.trim();
+  if(newToken) patch.access_token = newToken;   // 留空 = 保持原口令不变
+  const j = await act('/api/config', patch, '设置已保存，监听下一轮生效');
+  if(j && j.ok){
+    if(newToken){
+      localStorage.setItem('wb_token', newToken);
+      $('tok').value = newToken;
+      $('fToken').value = '';
+    }
+    formDirty = false;
+    $('saveMsg').textContent = '已保存';
+    if(j.state) render(j.state);
+  }
+};
+
+// 运维
+$('btnRestart').onclick = async () => {
+  if(!confirm('重启拼版监听进程？\n不会中断上传服务，也不会重复打印已完成批次。')) return;
+  await act('/api/restart', {}, '拼版进程已重启');
+  setTimeout(refresh, 1000);
+};
+$('btnOpenOut').onclick = () => act('/api/open', {target:'out'}, '已打开输出目录');
+$('btnOpenInbox').onclick = () => act('/api/open', {target:'inbox'}, '已打开待处理目录');
+$('btnOpenDone').onclick = () => act('/api/open', {target:'done'}, '已打开归档目录');
+$('btnShutdown').onclick = async () => {
+  if(!confirm('停止整个服务？\n停止后手机无法上传、也不会自动打印，需要重新双击 start.bat。')) return;
+  await act('/api/shutdown', {}, '服务正在停止');
+};
+
+refresh();
+setInterval(refresh, 2000);
+</script>
+</body>
+</html>
