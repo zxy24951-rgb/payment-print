@@ -1,0 +1,122 @@
+page {
+  background: #f5f6f8;
+  color: #1f2329;
+  font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+
+.page {
+  padding: 24rpx 24rpx 60rpx;
+}
+
+.card {
+  background: #fff;
+  border-radius: 20rpx;
+  padding: 28rpx;
+  margin-bottom: 24rpx;
+  box-shadow: 0 4rpx 20rpx rgba(31, 35, 41, 0.05);
+}
+
+.title {
+  font-size: 32rpx;
+  font-weight: 600;
+  margin-bottom: 8rpx;
+}
+
+.sub {
+  font-size: 24rpx;
+  color: #8a8f99;
+  margin-bottom: 24rpx;
+  line-height: 1.6;
+}
+
+.btn {
+  width: 100%;
+  margin-top: 18rpx;
+  border-radius: 12rpx;
+  font-size: 28rpx;
+  line-height: 80rpx;
+  height: 80rpx;
+  background: #f2f3f5;
+  color: #1f2329;
+}
+
+.btn.primary {
+  background: #07c160;
+  color: #fff;
+}
+
+.btn.ghost {
+  background: transparent;
+  color: #576b95;
+  border: 1rpx solid #d9d9d9;
+}
+
+.btn[disabled] {
+  opacity: 0.6;
+}
+
+.row-between {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.link {
+  font-size: 26rpx;
+  color: #576b95;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  padding: 18rpx 0;
+  border-bottom: 1rpx solid #f0f0f0;
+}
+
+.thumb {
+  width: 96rpx;
+  height: 96rpx;
+  border-radius: 10rpx;
+  background: #f2f3f5;
+  flex-shrink: 0;
+}
+
+.meta {
+  flex: 1;
+  margin-left: 20rpx;
+  min-width: 0;
+}
+
+.name {
+  font-size: 28rpx;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.size {
+  font-size: 24rpx;
+  color: #8a8f99;
+  margin-top: 6rpx;
+}
+
+.remove {
+  font-size: 26rpx;
+  color: #e64340;
+  margin-left: 16rpx;
+}
+
+.log {
+  font-size: 24rpx;
+  color: #4e5969;
+  line-height: 1.7;
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+
+.tip {
+  font-size: 24rpx;
+  color: #8a8f99;
+  line-height: 1.7;
+  padding: 0 8rpx;
+}

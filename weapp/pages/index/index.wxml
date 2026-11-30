@@ -1,0 +1,34 @@
+<view class="page">
+  <view class="card">
+    <view class="title">选择付款截图</view>
+    <view class="sub">可直接从微信聊天会话里选图，也可以从相册或拍照选。选好后点「上传到电脑」。</view>
+    <button class="btn primary" bindtap="chooseChat">从微信聊天选图</button>
+    <button class="btn" bindtap="chooseAlbum">从相册 / 拍照选图</button>
+    <button class="btn ghost" bindtap="testConnection">测试连接</button>
+  </view>
+
+  <view class="card" wx:if="{{files.length > 0}}">
+    <view class="row-between">
+      <view class="title">待上传 {{files.length}} 张</view>
+      <text class="link" bindtap="clear">清空</text>
+    </view>
+    <view class="item" wx:for="{{files}}" wx:key="path">
+      <image class="thumb" src="{{item.path}}" mode="aspectFill" />
+      <view class="meta">
+        <view class="name">{{item.nameText}}</view>
+        <view class="size">{{item.sizeText}}</view>
+      </view>
+      <text class="remove" data-index="{{index}}" bindtap="remove">删除</text>
+    </view>
+    <button class="btn primary" bindtap="upload" disabled="{{uploading}}">
+      {{uploading ? '上传中 ' + progress + '%' : '上传到电脑'}}
+    </button>
+  </view>
+
+  <view class="card">
+    <view class="title">状态</view>
+    <view class="log">{{log}}</view>
+  </view>
+
+  <view class="tip">上传成功后回到电脑控制台核对张数，再点【立即结算】打印。电脑端没开服务或隧道断了会上传失败。</view>
+</view>

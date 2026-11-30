@@ -14,7 +14,7 @@
 - SumatraPDF 静默打印；`auto_print=false` 时只出 PDF 不出纸（dry-run）
 - 便携包内置精简 Python、Pillow、pywin32、SumatraPDF，换电脑免安装
 
-详细使用说明见 [`docs/使用说明.md`](docs/使用说明.md)，部署说明见 [`docs/安装说明.md`](docs/安装说明.md)，单页导航见 [`docs/开始使用.html`](docs/开始使用.html)。
+详细使用说明见 [`docs/使用说明.md`](docs/使用说明.md)，部署说明见 [`docs/安装说明.md`](docs/安装说明.md)，单页导航见 [`docs/开始使用.html`](docs/开始使用.html)。如需在手机上**直接从微信聊天会话选图**，见 [`docs/微信小程序从聊天选图说明.md`](docs/微信小程序从聊天选图说明.md)。
 
 ## 目录结构
 
@@ -26,7 +26,8 @@ payment_print/
 ├─ config.json             本机配置（不入库）
 ├─ config.example.json     配置模板（入库）
 ├─ start.bat               本机启动器（优先用包内 Python）
-├─ docs/                   安装 / 使用 / 导航文档
+├─ docs/                   安装 / 使用 / Release / 小程序选图说明
+├─ weapp/                  微信小程序：从微信聊天会话直接选图上传
 ├─ tools/
 │  ├─ build_portable.py    构建便携包 + ZIP
 │  ├─ verify_portable.py   在模拟新电脑路径下端到端验证
