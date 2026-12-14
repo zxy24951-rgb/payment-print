@@ -121,7 +121,7 @@ async function status(){
     const n=j.inbox,per=j.batch_size||2,pages=Math.ceil(n/per);
     let s;
     if(n===0) s='待处理 0 张；上传截图后点【完成并立即打印】。';
-    else if(n===1) s='已收到 1 张；可继续上传，确认后点【完成并立即打印】（单张排成一整页）。';
+    else if(n===1) s='已收到 1 张；可继续上传，确认后点【完成并立即打印】（单张占左半页）。';
     else s='已收到 '+n+' 张，约 '+pages+' 页；确认这一批都上传完，再点【完成并立即打印】。';
     el.innerHTML='<span>'+s+'</span>'+(j.latest_pdf?'<br>最近一份：'+j.latest_pdf:'')+
       '<br><span style="color:#1e7e46">拼版服务运行中</span>';
