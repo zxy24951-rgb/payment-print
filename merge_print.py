@@ -3,7 +3,7 @@
 
 版式（batch_size = 2，固定每页最多 2 张）:
   2 张 -> 横向 A4 页面 (297 x 210 mm)，沿长边分左右两个半区，各放一张竖直截图
-  1 张 -> 整页一格，等比放大居中（用于奇数批次的最后一页）
+  1 张 -> 只占左半格（与双张版左图同位置、撑满纸高），右半留白，不再整页居中
   3 张及以上 -> 每 2 张一页，尾部余 1 张按单张版式再出一页，全部合成一个多页 PDF 一次打印
 
 所有图片一律等比 contain、在格子里居中：绝不裁切、绝不拉伸、绝不旋转。
@@ -127,24 +127,25 @@ def make_demo(demo_dir: Path, count: int = 4) -> list[Path]:
 def grid_for(n: int, W: int, H: int, margin: int, gap: int) -> list[tuple[int, int, int, int]]:
     """返回 n 张图在一页内的槽位 (x0, y0, w, h)。
 
-    固定 2 列：每页左右各一张；单张（含奇数批次的最后一页）占整页/整行居中。
+    固定 2 列：每页左右各一张；单张（含奇数批次的最后一页）只占左半格、右半留白，
+    位置与双张版的左图完全一致，不再整页居中。
     正常 batch_size=2 时只会用到 n=1 或 n=2；保留多行分支是为了有人调大每页张数时也不出错。
     """
     full_w = W - 2 * margin
     full_h = H - 2 * margin
-    if n <= 1:
-        return [(margin, margin, full_w, full_h)]
-    rows = (n + 1) // 2
     cw = (full_w - gap) // 2
+    if n <= 1:
+        # 单张只用左半格：撑满纸高、等比居中在左半区，右半留白
+        return [(margin, margin, cw, full_h)]
+    rows = (n + 1) // 2
     ch = (full_h - (rows - 1) * gap) // rows
     slots = []
     for i in range(n):
         row, col = divmod(i, 2)
         y0 = margin + row * (ch + gap)
-        # 最后一行只剩 1 张时占整行，图片在整行里居中
-        alone = (i == n - 1) and (n % 2 == 1)
-        x0 = margin if alone else margin + col * (cw + gap)
-        slots.append((x0, y0, full_w if alone else cw, ch))
+        # 落单的图（含奇数尾页）一律占左半格，与单张版式一致，不再整行居中
+        x0 = margin + col * (cw + gap)
+        slots.append((x0, y0, cw, ch))
     return slots
 
 
