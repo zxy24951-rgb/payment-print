@@ -266,7 +266,7 @@ details summary{font-size:12px;color:var(--primary);cursor:pointer;padding:6px 0
         <div class="field"><label>排序方式</label><select id="fSort">
           <option value="name">按文件名（01、02…）</option><option value="mtime">按上传时间</option></select></div>
         <div class="field"><label>访问口令（留空表示不设）</label><input type="password" id="fToken" placeholder="留空 = 不设口令"></div>
-        <div class="note">版式固定：A4 纸横放（297mm 长边水平），长边左右两端各放一张竖截图，图片按原比例等比居中、撑满纸高，不裁切、不拉伸、不旋转；奇数批次的最后一页只放一张并居中放大。出纸后把纸横过来看即为左右两张；首次使用建议先试打一张确认打印机方向。</div>
+        <div class="note">版式固定：A4 纸横放（297mm 长边水平），长边左右两端各放一张竖截图，图片按原比例等比居中、撑满纸高，不裁切、不拉伸、不旋转；只有一张（含奇数批次尾页）时只占左半页、右半留白，不再整页居中。出纸后把纸横过来看即为左右两张；首次使用建议先试打一张确认打印机方向。</div>
         <div class="note">口令会同时用于手机上传与控制台写操作。修改后请记住新口令。</div>
       </details>
       <div class="rowbtn" style="margin-top:12px"><button class="btn primary" id="btnSave">保存设置</button>
@@ -370,7 +370,7 @@ function render(j){
   let title, tip;
   if(n === 0){ title = '等待上传'; tip = '上传完成后点【立即结算并打印】，不会自动倒计时。'; }
   else if(n === 1){ title = '已收到 1 张，预计 1 页';
-    tip = '可继续上传；确认就打这一张，点【立即结算并打印】（单张排成一整页）。'; }
+    tip = '可继续上传；确认就打这一张，点【立即结算并打印】（单张占左半页）。'; }
   else if(n < j.min_batch){ title = '已收到 ' + n + ' 张，预计 ' + j.pages_estimate + ' 页';
     tip = '少于最小批次 ' + j.min_batch + ' 张，可继续上传，或直接点【立即结算并打印】。'; }
   else { title = '已收到 ' + n + ' 张，预计 ' + j.pages_estimate + ' 页';
